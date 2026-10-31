@@ -1,6 +1,10 @@
 """Root dodo.py - Orchestrates builds across all pipelines and generates catalog docs for GitHub Pages."""
 
+import os
 import shutil
+import subprocess
+
+import tomli
 from pathlib import Path
 
 DOIT_CONFIG = {
@@ -45,12 +49,29 @@ def task_build_fred_charts():
     }
 
 
+def publish_examples():
+    """Publish the built, committed examples into this catalog's local store."""
+    catalog_dir = BASE_DIR / "catalog"
+    config = tomli.loads((catalog_dir / "catalog.toml").read_text())
+    url = config["stores"]["examples"]["url"]
+    if "://" not in url:
+        path = Path(url).expanduser()
+        url = str(path if path.is_absolute() else (catalog_dir / path).resolve())
+    env = {**os.environ, "CHARTBOOK_STORE": os.environ.get("CHARTBOOK_STORE", url)}
+    for name in ("yield_curve", "fred_charts"):
+        subprocess.run(
+            ["chartbook", "snapshot", "--project-dir", str(BASE_DIR / name)],
+            env=env,
+            check=True,
+        )
+
+
 def task_generate_catalog():
-    """Run chartbook build in catalog directory"""
+    """Run chartbook docs build in catalog directory"""
     return {
-        "actions": ["cd catalog && chartbook build -f"],
+        "actions": [publish_examples, "cd catalog && chartbook docs build -f"],
         "file_dep": [
-            "./catalog/chartbook.toml",
+            "./catalog/catalog.toml",
             "./yield_curve/docs/index.html",
             "./fred_charts/docs/index.html",
         ],

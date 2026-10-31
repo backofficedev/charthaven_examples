@@ -41,7 +41,7 @@ notebook
 
 
 # Documentation/notebook rendering dependencies
-chartbook[all]
+chartbook>=0.4.0
 
 
 

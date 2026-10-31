@@ -1,0 +1,10 @@
+[project]
+type = "catalog"
+name = "ChartBook Catalog"
+maintainer = "Jeremy Bejarano"
+copyright = "2025"
+logo = "./logo.png"
+requires_chartbook = ">=0.4.0"
+
+[stores.examples]
+url = "./_store"
